@@ -32,6 +32,7 @@
 #include "loader.h"
 #include "log.h"
 #include "vk_loader_platform.h"
+#include "vk_command_name_hashes.h"
 #include "wsi.h"
 #include "generated/vk_loader_wsi.h"
 
@@ -1105,114 +1106,164 @@ out:
     return res;
 }
 
-bool wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, void** addr) {
+bool wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, uint64_t name_hash, void** addr) {
     *addr = NULL;
+    (void)name;
 
-    // Functions for the VK_KHR_surface extension:
-    if (!strcmp("vkDestroySurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkDestroySurfaceKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceSurfaceSupportKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceSupportKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceSurfaceCapabilitiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceCapabilitiesKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceSurfaceFormatsKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceFormatsKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceSurfacePresentModesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfacePresentModesKHR : NULL;
-        return true;
-    }
+    switch (name_hash) {
+        // Functions for the VK_KHR_surface extension:
+        case XXH3_vkDestroySurfaceKHR:
+            if (!strcmp(name, "vkDestroySurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkDestroySurfaceKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceSurfaceSupportKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfaceSupportKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceSupportKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceSurfaceCapabilitiesKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceCapabilitiesKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceSurfaceFormatsKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfaceFormatsKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceFormatsKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceSurfacePresentModesKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfacePresentModesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfacePresentModesKHR : NULL;
+                return true;
+            }
+            break;
 
-    if (!strcmp("vkGetDeviceGroupPresentCapabilitiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetDeviceGroupPresentCapabilitiesKHR : NULL;
-        return true;
-    }
+        case XXH3_vkGetDeviceGroupPresentCapabilitiesKHR:
+            if (!strcmp(name, "vkGetDeviceGroupPresentCapabilitiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetDeviceGroupPresentCapabilitiesKHR : NULL;
+                return true;
+            }
+            break;
 
-    if (!strcmp("vkGetDeviceGroupSurfacePresentModesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetDeviceGroupSurfacePresentModesKHR : NULL;
-        return true;
-    }
+        case XXH3_vkGetDeviceGroupSurfacePresentModesKHR:
+            if (!strcmp(name, "vkGetDeviceGroupSurfacePresentModesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetDeviceGroupSurfacePresentModesKHR : NULL;
+                return true;
+            }
+            break;
 
-    if (!strcmp("vkGetPhysicalDevicePresentRectanglesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDevicePresentRectanglesKHR : NULL;
-        return true;
-    }
+        case XXH3_vkGetPhysicalDevicePresentRectanglesKHR:
+            if (!strcmp(name, "vkGetPhysicalDevicePresentRectanglesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDevicePresentRectanglesKHR : NULL;
+                return true;
+            }
+            break;
 
-    // Functions for VK_KHR_get_surface_capabilities2 extension:
-    if (!strcmp("vkGetPhysicalDeviceSurfaceCapabilities2KHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceCapabilities2KHR : NULL;
-        return true;
-    }
+        // Functions for VK_KHR_get_surface_capabilities2 extension:
+        case XXH3_vkGetPhysicalDeviceSurfaceCapabilities2KHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfaceCapabilities2KHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceCapabilities2KHR : NULL;
+                return true;
+            }
+            break;
 
-    if (!strcmp("vkGetPhysicalDeviceSurfaceFormats2KHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceFormats2KHR : NULL;
-        return true;
-    }
+        case XXH3_vkGetPhysicalDeviceSurfaceFormats2KHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceSurfaceFormats2KHR")) {
+                *addr = loader_inst->enabled_extensions.khr_surface ? (void*)vkGetPhysicalDeviceSurfaceFormats2KHR : NULL;
+                return true;
+            }
+            break;
 
-    // Functions for the VK_KHR_swapchain extension:
+        // Functions for the VK_KHR_swapchain extension:
 
-    // Note: This is a device extension, and its functions are statically
-    // exported from the loader.  Per Khronos decisions, the loader's GIPA
-    // function will return the trampoline function for such device-extension
-    // functions, regardless of whether the extension has been enabled.
-    if (!strcmp("vkCreateSwapchainKHR", name)) {
-        *addr = (void*)vkCreateSwapchainKHR;
-        return true;
-    }
-    if (!strcmp("vkDestroySwapchainKHR", name)) {
-        *addr = (void*)vkDestroySwapchainKHR;
-        return true;
-    }
-    if (!strcmp("vkGetSwapchainImagesKHR", name)) {
-        *addr = (void*)vkGetSwapchainImagesKHR;
-        return true;
-    }
-    if (!strcmp("vkAcquireNextImageKHR", name)) {
-        *addr = (void*)vkAcquireNextImageKHR;
-        return true;
-    }
-    if (!strcmp("vkQueuePresentKHR", name)) {
-        *addr = (void*)vkQueuePresentKHR;
-        return true;
-    }
-    if (!strcmp("vkAcquireNextImage2KHR", name)) {
-        *addr = (void*)vkAcquireNextImage2KHR;
-        return true;
-    }
+        // Note: This is a device extension, and its functions are statically
+        // exported from the loader.  Per Khronos decisions, the loader's GIPA
+        // function will return the trampoline function for such device-extension
+        // functions, regardless of whether the extension has been enabled.
+        case XXH3_vkCreateSwapchainKHR:
+            if (!strcmp(name, "vkCreateSwapchainKHR")) {
+                *addr = (void*)vkCreateSwapchainKHR;
+                return true;
+            }
+            break;
+        case XXH3_vkDestroySwapchainKHR:
+            if (!strcmp(name, "vkDestroySwapchainKHR")) {
+                *addr = (void*)vkDestroySwapchainKHR;
+                return true;
+            }
+            break;
+        case XXH3_vkGetSwapchainImagesKHR:
+            if (!strcmp(name, "vkGetSwapchainImagesKHR")) {
+                *addr = (void*)vkGetSwapchainImagesKHR;
+                return true;
+            }
+            break;
+        case XXH3_vkAcquireNextImageKHR:
+            if (!strcmp(name, "vkAcquireNextImageKHR")) {
+                *addr = (void*)vkAcquireNextImageKHR;
+                return true;
+            }
+            break;
+        case XXH3_vkQueuePresentKHR:
+            if (!strcmp(name, "vkQueuePresentKHR")) {
+                *addr = (void*)vkQueuePresentKHR;
+                return true;
+            }
+            break;
+        case XXH3_vkAcquireNextImage2KHR:
+            if (!strcmp(name, "vkAcquireNextImage2KHR")) {
+                *addr = (void*)vkAcquireNextImage2KHR;
+                return true;
+            }
+            break;
 
-    // Functions for KHR_display_swapchain extension:
-    if (!strcmp("vkCreateSharedSwapchainsKHR", name)) {
-        *addr = (void*)vkCreateSharedSwapchainsKHR;
-        return true;
-    }
+        // Functions for KHR_display_swapchain extension:
+        case XXH3_vkCreateSharedSwapchainsKHR:
+            if (!strcmp(name, "vkCreateSharedSwapchainsKHR")) {
+                *addr = (void*)vkCreateSharedSwapchainsKHR;
+                return true;
+            }
+            break;
 
-    // Functions for KHR_get_display_properties2
-    if (!strcmp("vkGetPhysicalDeviceDisplayProperties2KHR", name)) {
-        *addr =
-            loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetPhysicalDeviceDisplayProperties2KHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceDisplayPlaneProperties2KHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetPhysicalDeviceDisplayPlaneProperties2KHR
-                                                                            : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetDisplayModeProperties2KHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetDisplayModeProperties2KHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetDisplayPlaneCapabilities2KHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetDisplayPlaneCapabilities2KHR : NULL;
-        return true;
+        // Functions for KHR_get_display_properties2
+        case XXH3_vkGetPhysicalDeviceDisplayProperties2KHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceDisplayProperties2KHR")) {
+                *addr = loader_inst->enabled_extensions.khr_get_display_properties2
+                            ? (void*)vkGetPhysicalDeviceDisplayProperties2KHR
+                            : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceDisplayPlaneProperties2KHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceDisplayPlaneProperties2KHR")) {
+                *addr = loader_inst->enabled_extensions.khr_get_display_properties2
+                            ? (void*)vkGetPhysicalDeviceDisplayPlaneProperties2KHR
+                            : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetDisplayModeProperties2KHR:
+            if (!strcmp(name, "vkGetDisplayModeProperties2KHR")) {
+                *addr = loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetDisplayModeProperties2KHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetDisplayPlaneCapabilities2KHR:
+            if (!strcmp(name, "vkGetDisplayPlaneCapabilities2KHR")) {
+                *addr =
+                    loader_inst->enabled_extensions.khr_get_display_properties2 ? (void*)vkGetDisplayPlaneCapabilities2KHR : NULL;
+                return true;
+            }
+            break;
+        default:
+            break;
     }
 
     // Need to query for functions from the generated portion of the wsi code
-    return generated_wsi_swapchain_instance_gpa(loader_inst, name, addr);
+    return generated_wsi_swapchain_instance_gpa(loader_inst, name, name_hash, addr);
 }

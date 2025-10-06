@@ -328,4 +328,4 @@ VKAPI_ATTR VkBool32 VKAPI_CALL terminator_GetPhysicalDeviceUbmPresentationSuppor
 
 #endif  // VK_USE_PLATFORM_UBM_SEC
 
-bool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, void** addr);
+bool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, uint64_t name_hash, void** addr);

@@ -25,7 +25,7 @@
 
 import os
 from base_generator import BaseGenerator
-from generators.common_code import ADD_INST_CMDS, AVOID_EXT_NAMES, AVOID_CMD_NAMES, get_exported_wsi_ext_names, loader_hash_string, check_no_hash_collisions, APISpecific, DescribeBlock
+from generators.common_code import ADD_INST_CMDS, AVOID_EXT_NAMES, AVOID_CMD_NAMES, get_exported_wsi_ext_names, APISpecific, DescribeBlock
 
 NULL_CHECK_EXT_NAMES= ['VK_EXT_debug_utils']
 
@@ -161,6 +161,8 @@ class LoaderExtensionGenerator(BaseGenerator):
         out.append('#include "wsi.h"\n')
         out.append('#include "debug_utils.h"\n')
         out.append('#include "extension_manual.h"\n')
+        out.append('#include "vk_command_name_hashes.h"\n')
+        out.append('#include "vk_extension_name_hashes.h"\n')
         self.OutputUtilitiesInSource(out)
         self.OutputIcdDispatchTableInit(out)
         self.OutputLoaderDispatchTables(out)
@@ -197,7 +199,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev);
 // the appropriate information for any instance extensions we know about.
 // name_hash must be loader_hash_string(name) - callers that already have it (e.g.
 // trampoline_get_proc_addr) pass it through instead of hashing name a second time.
-bool extension_instance_gpa(struct loader_instance *ptr_instance, const char *name, uint32_t name_hash, void **addr);
+bool extension_instance_gpa(struct loader_instance *ptr_instance, const char *name, uint64_t name_hash, void **addr);
 
 struct loader_instance_extension_enable_list; // Forward declaration
 
@@ -209,7 +211,7 @@ void fill_out_enabled_instance_extensions(uint32_t extension_count, const char *
 // Extension interception for vkGetDeviceProcAddr function, so we can return
 // an appropriate terminator if this is one of those few device commands requiring
 // a terminator.
-PFN_vkVoidFunction get_extension_device_proc_terminator(struct loader_device *dev, const char *name, bool* found_name);
+PFN_vkVoidFunction get_extension_device_proc_terminator(struct loader_device *dev, const char *name, uint64_t name_hash, bool* found_name);
 
 // Dispatch table properly filled in with appropriate terminators for the
 // supported extensions.
@@ -240,11 +242,12 @@ VKAPI_ATTR void VKAPI_CALL loader_init_instance_extension_dispatch_table(VkLayer
                                                                          VkInstance inst);
 
 // Device command lookup function
-VKAPI_ATTR void* VKAPI_CALL loader_lookup_device_dispatch_table(const VkLayerDispatchTable *table, const char *name, bool* name_found);
+VKAPI_ATTR void* VKAPI_CALL loader_lookup_device_dispatch_table(const VkLayerDispatchTable *table, const char *name, uint64_t name_hash,
+                                                                bool* name_found);
 
 // Instance command lookup function
 VKAPI_ATTR void* VKAPI_CALL loader_lookup_instance_dispatch_table(const VkLayerInstanceDispatchTable *table, const char *name,
-                                                                  bool *found_name);
+                                                                  uint64_t name_hash, bool *found_name);
 
 ''')
 
@@ -615,7 +618,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                 cur_type = 'device'
 
                 out.append('// Device command lookup function\n')
-                out.append('VKAPI_ATTR void* VKAPI_CALL loader_lookup_device_dispatch_table(const VkLayerDispatchTable *table, const char *name, bool* found_name) {\n')
+                out.append('VKAPI_ATTR void* VKAPI_CALL loader_lookup_device_dispatch_table(const VkLayerDispatchTable *table, const char *name, uint64_t name_hash, bool* found_name) {\n')
                 out.append('    if (!name || name[0] != \'v\' || name[1] != \'k\') {\n')
                 out.append('        *found_name = false;\n')
                 out.append('        return NULL;\n')
@@ -626,14 +629,13 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                 out.append('    struct loader_device* dev = (struct loader_device *)table;\n')
                 out.append('    const struct loader_instance* inst = dev->phys_dev_term->this_icd_term->this_instance;\n')
                 out.append('    uint32_t api_version = VK_MAKE_API_VERSION(0, inst->app_api_version.major, inst->app_api_version.minor, inst->app_api_version.patch);\n')
-                out.append('    const uint32_t name_hash = loader_hash_string(name);\n')
                 out.append('\n')
             else:
                 cur_type = 'instance'
 
                 out.append('// Instance command lookup function\n')
                 out.append('VKAPI_ATTR void* VKAPI_CALL loader_lookup_instance_dispatch_table(const VkLayerInstanceDispatchTable *table, const char *name,\n')
-                out.append('                                                                 bool *found_name) {\n')
+                out.append('                                                                  uint64_t name_hash, bool *found_name) {\n')
                 out.append('    if (!name || name[0] != \'v\' || name[1] != \'k\') {\n')
                 out.append('        *found_name = false;\n')
                 out.append('        return NULL;\n')
@@ -641,7 +643,6 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                 out.append('\n')
                 out.append('    *found_name = true;\n')
                 out.append('    name += 2;\n')
-                out.append('    const uint32_t name_hash = loader_hash_string(name);\n')
 
             out.append('    switch (name_hash) {\n')
 
@@ -676,8 +677,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                         if command.protect is not None:
                             out.append(f'#if defined({command.protect})\n')
 
-                        base_names_for_collision_check.append(base_name)
-                        out.append(f'        case {loader_hash_string(base_name):#010x}u:\n')
+                        out.append(f'        case XXH3_{command.name}:\n')
                         out.append(f'            if (!strcmp(name, "{base_name}")) ')
                         if command.name in DEVICE_CMDS_MUST_USE_TRAMP:
                             if version_check != '':
@@ -695,7 +695,6 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                         if command.protect is not None:
                             out.append(f'#endif // {command.protect}\n')
 
-            check_no_hash_collisions(base_names_for_collision_check, f'loader_lookup_{cur_type}_dispatch_table')
             out.append('        default:\n')
             out.append('            break;\n')
             out.append('    }\n')
@@ -1115,7 +1114,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
 
         out.append( '// GPA helpers for extensions\n')
         out.append( '// name_hash must be loader_hash_string(name) - passed in by the caller so it is only computed once per lookup.\n')
-        out.append( 'bool extension_instance_gpa(struct loader_instance *ptr_instance, const char *name, uint32_t name_hash, void **addr) {\n')
+        out.append( 'bool extension_instance_gpa(struct loader_instance *ptr_instance, const char *name, uint64_t name_hash, void **addr) {\n')
         out.append( '    *addr = NULL;\n')
         out.append( '    switch (name_hash) {\n')
 
@@ -1138,7 +1137,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
             base_name = SHARED_ALIASES[command.name] if command.name in SHARED_ALIASES else command.name[2:]
 
             full_names_for_collision_check.append(command.name)
-            out.append(f'        case {loader_hash_string(command.name):#010x}u:\n')
+            out.append(f'        case XXH3_{command.name}:\n')
             if len(command.extensions) > 0 and self.vk.extensions[command.extensions[0]].instance:
                 out.append( f'            if (!strcmp("{command.name}", name)) {{\n')
                 out.append( '                *addr = (ptr_instance->enabled_extensions.')
@@ -1158,7 +1157,6 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
             if command.protect is not None:
                 out.append( f'#endif // {command.protect}\n')
 
-        check_no_hash_collisions(full_names_for_collision_check, 'extension_instance_gpa')
         out.append( '        default:\n')
         out.append( '            break;\n')
         out.append( '    }\n')
@@ -1174,7 +1172,9 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
         out.append( '// Used to keep track of all enabled instance extensions\n')
         out.append( 'void fill_out_enabled_instance_extensions(uint32_t extension_count, const char *const * extension_list, struct loader_instance_extension_enable_list* enables) {\n')
         out.append( '    for (uint32_t i = 0; i < extension_count; i++) {\n')
-        e = ''
+        out.append( '        const uint64_t name_hash = loader_hash_string(extension_list[i]);\n');
+        out.append( '        switch (name_hash) {\n');
+
         cur_extension_name = ''
         for extension in self.instance_extensions:
             if extension.name != cur_extension_name:
@@ -1184,14 +1184,16 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
             if extension.protect is not None:
                 out.append( f'#if defined({extension.protect})\n')
 
-            out.append(f'        {e}if (0 == strcmp(extension_list[i], ')
-
-            out.append( f'{extension.nameString})) {{ enables->{extension.name[3:].lower()} = 1; }}\n')
+            out.append(f'        case XXH3_{extension.name}:\n');
+            out.append(f'            if (!strcmp(extension_list[i], {extension.nameString})) {{\n')
+            out.append(f'                enables->{extension.name[3:].lower()} = 1;\n')
+            out.append('            }\n')
+            out.append('            break;\n')
 
             if extension.protect is not None:
                 out.append( f'#endif // {extension.protect}\n')
-            e = 'else '
 
+        out.append( '        }\n')
         out.append( '    }\n')
         out.append( '}\n\n')
 
@@ -1202,12 +1204,12 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
         out.append('// Some device commands still need a terminator because the loader needs to unwrap something about them.\n')
         out.append('// In many cases, the item needing unwrapping is a VkPhysicalDevice or VkSurfaceKHR object.  But there may be other items\n')
         out.append('// in the future.\n')
-        out.append('PFN_vkVoidFunction get_extension_device_proc_terminator(struct loader_device *dev, const char *name, bool* found_name) {\n')
+        out.append('PFN_vkVoidFunction get_extension_device_proc_terminator(struct loader_device *dev, const char *name, uint64_t name_hash, bool* found_name) {\n')
         out.append('''    *found_name = false;
     if (!name || name[0] != 'v' || name[1] != 'k') {
         return NULL;
     }
-    name += 2;
+    switch (name_hash) {
 ''')
         last_protect = None
         last_ext = None
@@ -1224,21 +1226,26 @@ VKAPI_ATTR VkResult VKAPI_CALL vkDevExtError(VkDevice dev) {
                         out.append(f'    // ---- {command.extensions[0]} extension commands\n')
                         last_ext = command.extensions[0]
 
-                out.append(f'    if (!strcmp(name, "{command.name[2:]}")) {{\n')
-                out.append('        *found_name = true;\n')
+                out.append(f'    case XXH3_{command.name}:\n')
+                out.append(f'       if (!strcmp(name, "{command.name}")) {{\n')
+                out.append('            *found_name = true;\n')
                 enable_extension_expressions = []
                 for ext in command.extensions:
                     enable_extension_expressions.append(f'dev->driver_extensions.{ext[3:].lower()}_enabled')
-                out.append(f'        return {" || ".join(enable_extension_expressions)} ?\n')
-                out.append(f'            (PFN_vkVoidFunction)terminator_{(command.name[2:])} : NULL;\n')
-                out.append('    }\n')
+                out.append(f'            return {" || ".join(enable_extension_expressions)} ?\n')
+                out.append(f'                (PFN_vkVoidFunction)terminator_{(command.name[2:])} : NULL;\n')
+                out.append('        }\n')
+                out.append('        break;\n')
 
         if last_protect is not None:
             out.append(f'#endif // {last_protect}\n')
 
+        out.append('    default:\n')
+        out.append('        break;\n')
+        out.append('    }\n')
+
         out.append('    return NULL;\n')
         out.append('}\n\n')
-
 
 
     #

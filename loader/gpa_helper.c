@@ -26,16 +26,28 @@
 
 #include "debug_utils.h"
 #include "unknown_function_handling.h"
+#include "vk_command_name_hashes.h"
 #include "wsi.h"
 
 void* globalGetProcAddr(const char* name) {
-    if (!name || name[0] != 'v' || name[1] != 'k') return NULL;
+    uint64_t name_hash = loader_hash_string(name);
 
-    name += 2;
-    if (!strcmp(name, "CreateInstance")) return vkCreateInstance;
-    if (!strcmp(name, "EnumerateInstanceExtensionProperties")) return vkEnumerateInstanceExtensionProperties;
-    if (!strcmp(name, "EnumerateInstanceLayerProperties")) return vkEnumerateInstanceLayerProperties;
-    if (!strcmp(name, "EnumerateInstanceVersion")) return vkEnumerateInstanceVersion;
+    switch (name_hash) {
+        case XXH3_vkCreateInstance:
+            if (!strcmp(name, "vkCreateInstance")) return vkCreateInstance;
+            break;
+        case XXH3_vkEnumerateInstanceExtensionProperties:
+            if (!strcmp(name, "vkEnumerateInstanceExtensionProperties")) return vkEnumerateInstanceExtensionProperties;
+            break;
+        case XXH3_vkEnumerateInstanceLayerProperties:
+            if (!strcmp(name, "vkEnumerateInstanceLayerProperties")) return vkEnumerateInstanceLayerProperties;
+            break;
+        case XXH3_vkEnumerateInstanceVersion:
+            if (!strcmp(name, "vkEnumerateInstanceVersion")) return vkEnumerateInstanceVersion;
+            break;
+        default:
+            break;
+    }
 
     return NULL;
 }

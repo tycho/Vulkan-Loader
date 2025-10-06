@@ -104,6 +104,7 @@ class LoaderWsiGenerator(BaseGenerator):
             #include "loader.h"
             #include "log.h"
             #include "vk_loader_platform.h"
+            #include "vk_command_name_hashes.h"
             #include "wsi.h"
 
             // This function unwraps the application-provided surface handle into the ICD-specific surface handle
@@ -349,19 +350,25 @@ class LoaderWsiGenerator(BaseGenerator):
         protect.add_guard(out, None)
         current_block = ''
 
-        out.append('\nbool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, void** addr) {\n')
+        out.append('\nbool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, uint64_t name_hash, void** addr) {\n')
         out.append('    *addr = NULL;\n')
+        out.append('    switch (name_hash) {\n')
         for ext in self.surface_extensions:
             for command in self.vk.extensions[ext].commands:
                 protect.add_guard(out, command.protect)
                 current_block = DescribeBlock(self.targetApiName, command, current_block, out)
-                out.append(f'''if (!strcmp("{command.name}", name)) {{
-                    *addr = loader_inst->enabled_extensions.{ext[3:].lower()} ? (void*){command.name} : NULL;
-                    return true;
-                }}''')
+                out.append(f'''case XXH3_{command.name}:
+                    if (!strcmp(name, "{command.name}")) {{
+                        *addr = loader_inst->enabled_extensions.{ext[3:].lower()} ? (void*){command.name} : NULL;
+                        return true;
+                    }}
+                    break;''')
             out.append('\n')
 
         protect.add_guard(out, None)
+        out.append('    default:\n')
+        out.append('        break;\n')
+        out.append('    }\n')
         out.append('    return false;\n')
         out.append('}\n')
 
@@ -388,6 +395,6 @@ class LoaderWsiGenerator(BaseGenerator):
 
         protect.add_guard(out, None)
 
-        out.append('\nbool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, void** addr);\n')
+        out.append('\nbool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, uint64_t name_hash, void** addr);\n')
 
 
