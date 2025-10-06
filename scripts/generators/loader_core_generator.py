@@ -25,7 +25,7 @@
 
 import os
 from base_generator import BaseGenerator
-from generators.common_code import ADD_INST_CMDS, loader_hash_string, check_no_hash_collisions, APISpecific, DescribeBlock
+from generators.common_code import ADD_INST_CMDS, APISpecific, DescribeBlock
 
 MANUALLY_GENERATED_ENTRYPOINTS = [
     'vkGetDeviceProcAddr',
@@ -105,6 +105,7 @@ class LoaderCoreGenerator(BaseGenerator):
         out.append('#include "debug_utils.h"\n')
         out.append('#include "unknown_function_handling.h"\n')
         out.append('#include "wsi.h"\n')
+        out.append('#include "vk_command_name_hashes.h"\n')
         out.append('\n\n')
 
         current_block = ''
@@ -176,32 +177,29 @@ class LoaderCoreGenerator(BaseGenerator):
 
         out.append('''// Implementation for loader's vkGetInstanceProcAddr for non-global entrypoints
     void* trampoline_get_proc_addr(struct loader_instance* inst, const char* funcName) {
-    const uint32_t name_hash = loader_hash_string(funcName);
+    const uint64_t name_hash = loader_hash_string(funcName);
     switch (name_hash) {
 ''')
-        full_names_for_collision_check = []
         for command in [x for x in self.vk.commands.values() if not x.extensions]:
 
             # Handled in globalGetProcAddr
             if command.name in ADD_INST_CMDS:
                 continue
 
-            full_names_for_collision_check.append(command.name)
-            out.append(f'        case {loader_hash_string(command.name):#010x}u:\n')
+            out.append(f'        case XXH3_{command.name}:\n')
             out.append(f'            if (!strcmp(funcName, "{command.name}")) return {command.name};\n')
             out.append('            break;\n')
 
 
-        check_no_hash_collisions(full_names_for_collision_check, 'trampoline_get_proc_addr')
         out.append('''        default:
         break;
     }
 
     // Instance extensions
     void* addr;
-    if (debug_extensions_InstanceGpa(inst, funcName, &addr)) return addr;
+    if (debug_extensions_InstanceGpa(inst, funcName, name_hash, &addr)) return addr;
 
-    if (wsi_swapchain_instance_gpa(inst, funcName, &addr)) return addr;
+    if (wsi_swapchain_instance_gpa(inst, funcName, name_hash, &addr)) return addr;
 
     if (extension_instance_gpa(inst, funcName, name_hash, &addr)) return addr;
 

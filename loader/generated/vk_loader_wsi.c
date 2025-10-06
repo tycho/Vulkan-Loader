@@ -33,6 +33,7 @@
 #include "loader.h"
 #include "log.h"
 #include "vk_loader_platform.h"
+#include "vk_command_name_hashes.h"
 #include "wsi.h"
 
 // This function unwraps the application-provided surface handle into the ICD-specific surface handle
@@ -1644,185 +1645,254 @@ VKAPI_ATTR VkBool32 VKAPI_CALL terminator_GetPhysicalDeviceUbmPresentationSuppor
 
 #endif  // VK_USE_PLATFORM_UBM_SEC
 
-bool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, void** addr) {
+bool generated_wsi_swapchain_instance_gpa(struct loader_instance* loader_inst, const char* name, uint64_t name_hash, void** addr) {
     *addr = NULL;
-
-    // ---- VK_KHR_display extension commands
-    if (!strcmp("vkGetPhysicalDeviceDisplayPropertiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetPhysicalDeviceDisplayPropertiesKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceDisplayPlanePropertiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetPhysicalDeviceDisplayPlanePropertiesKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetDisplayPlaneSupportedDisplaysKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayPlaneSupportedDisplaysKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetDisplayModePropertiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayModePropertiesKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkCreateDisplayModeKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkCreateDisplayModeKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetDisplayPlaneCapabilitiesKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayPlaneCapabilitiesKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkCreateDisplayPlaneSurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkCreateDisplayPlaneSurfaceKHR : NULL;
-        return true;
-    }
+    switch (name_hash) {
+            // ---- VK_KHR_display extension commands
+        case XXH3_vkGetPhysicalDeviceDisplayPropertiesKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceDisplayPropertiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetPhysicalDeviceDisplayPropertiesKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceDisplayPlanePropertiesKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceDisplayPlanePropertiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetPhysicalDeviceDisplayPlanePropertiesKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetDisplayPlaneSupportedDisplaysKHR:
+            if (!strcmp(name, "vkGetDisplayPlaneSupportedDisplaysKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayPlaneSupportedDisplaysKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetDisplayModePropertiesKHR:
+            if (!strcmp(name, "vkGetDisplayModePropertiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayModePropertiesKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkCreateDisplayModeKHR:
+            if (!strcmp(name, "vkCreateDisplayModeKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkCreateDisplayModeKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetDisplayPlaneCapabilitiesKHR:
+            if (!strcmp(name, "vkGetDisplayPlaneCapabilitiesKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkGetDisplayPlaneCapabilitiesKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkCreateDisplayPlaneSurfaceKHR:
+            if (!strcmp(name, "vkCreateDisplayPlaneSurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_display ? (void*)vkCreateDisplayPlaneSurfaceKHR : NULL;
+                return true;
+            }
+            break;
 #if defined(VK_USE_PLATFORM_XLIB_KHR)
 
-    // ---- VK_KHR_xlib_surface extension commands
-    if (!strcmp("vkCreateXlibSurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_xlib_surface ? (void*)vkCreateXlibSurfaceKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceXlibPresentationSupportKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_xlib_surface ? (void*)vkGetPhysicalDeviceXlibPresentationSupportKHR : NULL;
-        return true;
-    }
+            // ---- VK_KHR_xlib_surface extension commands
+        case XXH3_vkCreateXlibSurfaceKHR:
+            if (!strcmp(name, "vkCreateXlibSurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_xlib_surface ? (void*)vkCreateXlibSurfaceKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceXlibPresentationSupportKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceXlibPresentationSupportKHR")) {
+                *addr =
+                    loader_inst->enabled_extensions.khr_xlib_surface ? (void*)vkGetPhysicalDeviceXlibPresentationSupportKHR : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_XLIB_KHR
 #if defined(VK_USE_PLATFORM_XCB_KHR)
 
-    // ---- VK_KHR_xcb_surface extension commands
-    if (!strcmp("vkCreateXcbSurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_xcb_surface ? (void*)vkCreateXcbSurfaceKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceXcbPresentationSupportKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_xcb_surface ? (void*)vkGetPhysicalDeviceXcbPresentationSupportKHR : NULL;
-        return true;
-    }
+            // ---- VK_KHR_xcb_surface extension commands
+        case XXH3_vkCreateXcbSurfaceKHR:
+            if (!strcmp(name, "vkCreateXcbSurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_xcb_surface ? (void*)vkCreateXcbSurfaceKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceXcbPresentationSupportKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceXcbPresentationSupportKHR")) {
+                *addr =
+                    loader_inst->enabled_extensions.khr_xcb_surface ? (void*)vkGetPhysicalDeviceXcbPresentationSupportKHR : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_XCB_KHR
 #if defined(VK_USE_PLATFORM_WAYLAND_KHR)
 
-    // ---- VK_KHR_wayland_surface extension commands
-    if (!strcmp("vkCreateWaylandSurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_wayland_surface ? (void*)vkCreateWaylandSurfaceKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceWaylandPresentationSupportKHR", name)) {
-        *addr =
-            loader_inst->enabled_extensions.khr_wayland_surface ? (void*)vkGetPhysicalDeviceWaylandPresentationSupportKHR : NULL;
-        return true;
-    }
+            // ---- VK_KHR_wayland_surface extension commands
+        case XXH3_vkCreateWaylandSurfaceKHR:
+            if (!strcmp(name, "vkCreateWaylandSurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_wayland_surface ? (void*)vkCreateWaylandSurfaceKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceWaylandPresentationSupportKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceWaylandPresentationSupportKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_wayland_surface
+                            ? (void*)vkGetPhysicalDeviceWaylandPresentationSupportKHR
+                            : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_WAYLAND_KHR
 #if defined(VK_USE_PLATFORM_ANDROID_KHR)
 
-    // ---- VK_KHR_android_surface extension commands
-    if (!strcmp("vkCreateAndroidSurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_android_surface ? (void*)vkCreateAndroidSurfaceKHR : NULL;
-        return true;
-    }
+            // ---- VK_KHR_android_surface extension commands
+        case XXH3_vkCreateAndroidSurfaceKHR:
+            if (!strcmp(name, "vkCreateAndroidSurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_android_surface ? (void*)vkCreateAndroidSurfaceKHR : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_ANDROID_KHR
 #if defined(VK_USE_PLATFORM_WIN32_KHR)
 
-    // ---- VK_KHR_win32_surface extension commands
-    if (!strcmp("vkCreateWin32SurfaceKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_win32_surface ? (void*)vkCreateWin32SurfaceKHR : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceWin32PresentationSupportKHR", name)) {
-        *addr = loader_inst->enabled_extensions.khr_win32_surface ? (void*)vkGetPhysicalDeviceWin32PresentationSupportKHR : NULL;
-        return true;
-    }
+            // ---- VK_KHR_win32_surface extension commands
+        case XXH3_vkCreateWin32SurfaceKHR:
+            if (!strcmp(name, "vkCreateWin32SurfaceKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_win32_surface ? (void*)vkCreateWin32SurfaceKHR : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceWin32PresentationSupportKHR:
+            if (!strcmp(name, "vkGetPhysicalDeviceWin32PresentationSupportKHR")) {
+                *addr = loader_inst->enabled_extensions.khr_win32_surface ? (void*)vkGetPhysicalDeviceWin32PresentationSupportKHR
+                                                                          : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_WIN32_KHR
 #if defined(VK_USE_PLATFORM_GGP)
 
-    // ---- VK_GGP_stream_descriptor_surface extension commands
-    if (!strcmp("vkCreateStreamDescriptorSurfaceGGP", name)) {
-        *addr = loader_inst->enabled_extensions.ggp_stream_descriptor_surface ? (void*)vkCreateStreamDescriptorSurfaceGGP : NULL;
-        return true;
-    }
+            // ---- VK_GGP_stream_descriptor_surface extension commands
+        case XXH3_vkCreateStreamDescriptorSurfaceGGP:
+            if (!strcmp(name, "vkCreateStreamDescriptorSurfaceGGP")) {
+                *addr = loader_inst->enabled_extensions.ggp_stream_descriptor_surface ? (void*)vkCreateStreamDescriptorSurfaceGGP
+                                                                                      : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_GGP
 #if defined(VK_USE_PLATFORM_VI_NN)
 
-    // ---- VK_NN_vi_surface extension commands
-    if (!strcmp("vkCreateViSurfaceNN", name)) {
-        *addr = loader_inst->enabled_extensions.nn_vi_surface ? (void*)vkCreateViSurfaceNN : NULL;
-        return true;
-    }
+            // ---- VK_NN_vi_surface extension commands
+        case XXH3_vkCreateViSurfaceNN:
+            if (!strcmp(name, "vkCreateViSurfaceNN")) {
+                *addr = loader_inst->enabled_extensions.nn_vi_surface ? (void*)vkCreateViSurfaceNN : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_VI_NN
 #if defined(VK_USE_PLATFORM_IOS_MVK)
 
-    // ---- VK_MVK_ios_surface extension commands
-    if (!strcmp("vkCreateIOSSurfaceMVK", name)) {
-        *addr = loader_inst->enabled_extensions.mvk_ios_surface ? (void*)vkCreateIOSSurfaceMVK : NULL;
-        return true;
-    }
+            // ---- VK_MVK_ios_surface extension commands
+        case XXH3_vkCreateIOSSurfaceMVK:
+            if (!strcmp(name, "vkCreateIOSSurfaceMVK")) {
+                *addr = loader_inst->enabled_extensions.mvk_ios_surface ? (void*)vkCreateIOSSurfaceMVK : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_IOS_MVK
 #if defined(VK_USE_PLATFORM_MACOS_MVK)
 
-    // ---- VK_MVK_macos_surface extension commands
-    if (!strcmp("vkCreateMacOSSurfaceMVK", name)) {
-        *addr = loader_inst->enabled_extensions.mvk_macos_surface ? (void*)vkCreateMacOSSurfaceMVK : NULL;
-        return true;
-    }
+            // ---- VK_MVK_macos_surface extension commands
+        case XXH3_vkCreateMacOSSurfaceMVK:
+            if (!strcmp(name, "vkCreateMacOSSurfaceMVK")) {
+                *addr = loader_inst->enabled_extensions.mvk_macos_surface ? (void*)vkCreateMacOSSurfaceMVK : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_MACOS_MVK
 #if defined(VK_USE_PLATFORM_FUCHSIA)
 
-    // ---- VK_FUCHSIA_imagepipe_surface extension commands
-    if (!strcmp("vkCreateImagePipeSurfaceFUCHSIA", name)) {
-        *addr = loader_inst->enabled_extensions.fuchsia_imagepipe_surface ? (void*)vkCreateImagePipeSurfaceFUCHSIA : NULL;
-        return true;
-    }
+            // ---- VK_FUCHSIA_imagepipe_surface extension commands
+        case XXH3_vkCreateImagePipeSurfaceFUCHSIA:
+            if (!strcmp(name, "vkCreateImagePipeSurfaceFUCHSIA")) {
+                *addr = loader_inst->enabled_extensions.fuchsia_imagepipe_surface ? (void*)vkCreateImagePipeSurfaceFUCHSIA : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_FUCHSIA
 #if defined(VK_USE_PLATFORM_METAL_EXT)
 
-    // ---- VK_EXT_metal_surface extension commands
-    if (!strcmp("vkCreateMetalSurfaceEXT", name)) {
-        *addr = loader_inst->enabled_extensions.ext_metal_surface ? (void*)vkCreateMetalSurfaceEXT : NULL;
-        return true;
-    }
+            // ---- VK_EXT_metal_surface extension commands
+        case XXH3_vkCreateMetalSurfaceEXT:
+            if (!strcmp(name, "vkCreateMetalSurfaceEXT")) {
+                *addr = loader_inst->enabled_extensions.ext_metal_surface ? (void*)vkCreateMetalSurfaceEXT : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_METAL_EXT
 
-    // ---- VK_EXT_headless_surface extension commands
-    if (!strcmp("vkCreateHeadlessSurfaceEXT", name)) {
-        *addr = loader_inst->enabled_extensions.ext_headless_surface ? (void*)vkCreateHeadlessSurfaceEXT : NULL;
-        return true;
-    }
+            // ---- VK_EXT_headless_surface extension commands
+        case XXH3_vkCreateHeadlessSurfaceEXT:
+            if (!strcmp(name, "vkCreateHeadlessSurfaceEXT")) {
+                *addr = loader_inst->enabled_extensions.ext_headless_surface ? (void*)vkCreateHeadlessSurfaceEXT : NULL;
+                return true;
+            }
+            break;
 #if defined(VK_USE_PLATFORM_DIRECTFB_EXT)
 
-    // ---- VK_EXT_directfb_surface extension commands
-    if (!strcmp("vkCreateDirectFBSurfaceEXT", name)) {
-        *addr = loader_inst->enabled_extensions.ext_directfb_surface ? (void*)vkCreateDirectFBSurfaceEXT : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceDirectFBPresentationSupportEXT", name)) {
-        *addr =
-            loader_inst->enabled_extensions.ext_directfb_surface ? (void*)vkGetPhysicalDeviceDirectFBPresentationSupportEXT : NULL;
-        return true;
-    }
+            // ---- VK_EXT_directfb_surface extension commands
+        case XXH3_vkCreateDirectFBSurfaceEXT:
+            if (!strcmp(name, "vkCreateDirectFBSurfaceEXT")) {
+                *addr = loader_inst->enabled_extensions.ext_directfb_surface ? (void*)vkCreateDirectFBSurfaceEXT : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceDirectFBPresentationSupportEXT:
+            if (!strcmp(name, "vkGetPhysicalDeviceDirectFBPresentationSupportEXT")) {
+                *addr = loader_inst->enabled_extensions.ext_directfb_surface
+                            ? (void*)vkGetPhysicalDeviceDirectFBPresentationSupportEXT
+                            : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_DIRECTFB_EXT
 #if defined(VK_USE_PLATFORM_SCREEN_QNX)
 
-    // ---- VK_QNX_screen_surface extension commands
-    if (!strcmp("vkCreateScreenSurfaceQNX", name)) {
-        *addr = loader_inst->enabled_extensions.qnx_screen_surface ? (void*)vkCreateScreenSurfaceQNX : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceScreenPresentationSupportQNX", name)) {
-        *addr = loader_inst->enabled_extensions.qnx_screen_surface ? (void*)vkGetPhysicalDeviceScreenPresentationSupportQNX : NULL;
-        return true;
-    }
+            // ---- VK_QNX_screen_surface extension commands
+        case XXH3_vkCreateScreenSurfaceQNX:
+            if (!strcmp(name, "vkCreateScreenSurfaceQNX")) {
+                *addr = loader_inst->enabled_extensions.qnx_screen_surface ? (void*)vkCreateScreenSurfaceQNX : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceScreenPresentationSupportQNX:
+            if (!strcmp(name, "vkGetPhysicalDeviceScreenPresentationSupportQNX")) {
+                *addr = loader_inst->enabled_extensions.qnx_screen_surface ? (void*)vkGetPhysicalDeviceScreenPresentationSupportQNX
+                                                                           : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
 #if defined(VK_USE_PLATFORM_UBM_SEC)
 
-    // ---- VK_SEC_ubm_surface extension commands
-    if (!strcmp("vkCreateUbmSurfaceSEC", name)) {
-        *addr = loader_inst->enabled_extensions.sec_ubm_surface ? (void*)vkCreateUbmSurfaceSEC : NULL;
-        return true;
-    }
-    if (!strcmp("vkGetPhysicalDeviceUbmPresentationSupportSEC", name)) {
-        *addr = loader_inst->enabled_extensions.sec_ubm_surface ? (void*)vkGetPhysicalDeviceUbmPresentationSupportSEC : NULL;
-        return true;
-    }
+            // ---- VK_SEC_ubm_surface extension commands
+        case XXH3_vkCreateUbmSurfaceSEC:
+            if (!strcmp(name, "vkCreateUbmSurfaceSEC")) {
+                *addr = loader_inst->enabled_extensions.sec_ubm_surface ? (void*)vkCreateUbmSurfaceSEC : NULL;
+                return true;
+            }
+            break;
+        case XXH3_vkGetPhysicalDeviceUbmPresentationSupportSEC:
+            if (!strcmp(name, "vkGetPhysicalDeviceUbmPresentationSupportSEC")) {
+                *addr =
+                    loader_inst->enabled_extensions.sec_ubm_surface ? (void*)vkGetPhysicalDeviceUbmPresentationSupportSEC : NULL;
+                return true;
+            }
+            break;
 #endif  // VK_USE_PLATFORM_UBM_SEC
+        default:
+            break;
+    }
     return false;
 }
