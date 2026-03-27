@@ -45,6 +45,7 @@ void loader_unload_scanned_icd(struct loader_instance* inst, struct loader_scann
         scanned_icd->handle = NULL;
     }
     loader_instance_heap_free(inst, scanned_icd->lib_name);
+    loader_instance_heap_free(inst, scanned_icd->manifest_file_name);
     memset(scanned_icd, 0, sizeof(struct loader_scanned_icd));
 }
 
