@@ -3059,6 +3059,11 @@ VkResult loader_read_layer_json(const struct loader_instance* inst, struct loade
             if (VK_SUCCESS != result) goto out;
             result = loader_copy_to_new_str(inst, enable_environment->child->valuestring, &(props.enable_env_var.value));
             if (VK_SUCCESS != result) goto out;
+        } else {
+            // HACK: If an implicit layer doesn't have an enable_environment
+            // config, discard it because it may do rude things to our process
+            result = VK_ERROR_INITIALIZATION_FAILED;
+            goto out;
         }
     }
 
